@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat Fun — papercraft loop</title>
+<link rel="icon" href="data:,">
+<style>
+  /*
+    Papercraft-style animated scene, built per the xikhar/papercraft skill's material model:
+    flat cut-card silhouettes with a dark cut-edge + pale lit-side highlight, matte two-tone
+    shading, soft colour-tinted shadows, and motion that rotates about a hinge with a small
+    overshoot rather than scaling/fading. The brief here is a side-view storybook spread (a
+    rowboat crew crossing open water), so the camera departs from the skill's default top-down
+    diorama framing on purpose — see SKILL.md section 1: "the brief always wins over these defaults".
+
+    PLACEHOLDER FACES: every head is a circle sized as a photo slot (see .face-photo-slot comments
+    in the markup below). To drop in a real photo later, add
+      <image href="photo.jpg" x="-28" y="-28" width="56" height="56" clip-path="url(#round-face)" />
+    right after that person's <circle class="face-skin"> — it will land perfectly inside the same
+    cut-paper head card.
+
+    TIMING: one full loop is --T seconds. The boat travels in a straight line (boatTravel) from
+    off-left to off-right at a constant speed; the three icebergs sit at FIXED positions in the
+    water and "break" at the moment the boat's bow (front person) reaches them. That moment is
+    computed once as a percentage of --T (see the comment above each bergBreak* keyframe) — if you
+    change the boat's travel keyframes or an iceberg's x position, recompute the matching percentage.
+  */
+  :root{
+    --T: 16s;                 /* one full crossing, start to start */
+    --sky-top:#eef2e6; --sky-horizon:#dce9df;
+    --water-deep:#1c6a6d; --water-mid:#2f8c89; --water-light:#bfe7df; --water-shadow:#0d3d40;
+    --wood:#9a5f33; --wood-shade:#6c3f20; --wood-light:#d9a46c; --ink:#2a160a;
+    --ice-base:#eef3f6; --ice-shade:#b7cdd9; --ice-deep:#7fa0b4; --ice-edge:#51677a;
+    --ice-shadow:#3c5a78;
+  }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#102a2c; }
+  .stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  svg.scene{ width:100%; height:100%; display:block; }
+
+  /* ---- paper material basics: dead matte, no gloss; cut edges drawn as explicit strokes ---- */
+  .card{ stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
+  .lit-edge{ fill:none; stroke:rgba(255,255,255,.5); stroke-width:1.6; stroke-linecap:round; }
+  .soft-shadow{ filter:blur(6px); }
+
+  /* ---- long single-pass travel: off-left to off-right, constant speed, one per loop ---- */
+  .boat-travel{
+    animation: boatTravel var(--T) linear infinite;
+  }
+  @keyframes boatTravel{
+    0%   { transform: translateX(-450px); }
+    100% { transform: translateX(2050px); }
+  }
+
+  /* ---- short nested loop: the boat rides gentle swell, independent of the long travel ---- */
+  .boat-bob{
+    transform-origin: 0px 560px;
+    animation: boatBob 3.4s ease-in-out infinite;
+  }
+  @keyframes boatBob{
+    0%,100% { transform: translate(0,0) rotate(0deg); }
+    25%      { transform: translate(0,-5px) rotate(.7deg); }
+    50%      { transform: translate(0,0) rotate(0deg); }
+    75%      { transform: translate(0,5px) rotate(-.7deg); }
+  }
+
+  /* ---- the stern rower: continuous stroke, independent of the long travel loop ---- */
+  .oar-arm{
+    transform-origin: 8px -56px;
+    animation: rowStroke 1.7s ease-in-out infinite;
+  }
+  @keyframes rowStroke{
+    0%   { transform: rotate(-16deg); }
+    40%  { transform: rotate(24deg); }
+    58%  { transform: rotate(24deg); }
+    100% { transform: rotate(-16deg); }
+  }
+  .oar-blade-splash{
+    transform-origin: -232px 500px;
+    animation: rowSplash 1.7s ease-in-out infinite;
+  }
+  @keyframes rowSplash{
+    0%,30%  { opacity:0; }
+    40%     { opacity:.9; }
+    52%     { opacity:0; }
+    100%    { opacity:0; }
+  }
+
+  /* ---- the bow breaker: raises a mallet and strikes, timed to each iceberg's break moment ----
+     boat travel: -450px -> 2050px over --T (span 2500px); bow sits 233px right of boat origin.
+     bow world-x = -450 + 2500*t + 233 = icebergX  =>  t = (icebergX - 233 + 450) / 2500
+     berg1 x=150  -> t = .1468 (14.7%)
+     berg2 x=780  -> t = .3988 (39.9%)
+     berg3 x=1340 -> t = .6228 (62.3%)
+  */
+  .breaker-arm{
+    transform-origin: 8px -56px;
+    animation: breakerSwing var(--T) ease-in-out infinite;
+  }
+  @keyframes breakerSwing{
+    0%,13.3%     { transform: rotate(0deg); }
+    14.7%        { transform: rotate(-78deg); }
+    16.1%        { transform: rotate(35deg); }
+    17.8%        { transform: rotate(0deg); }
+    38.5%        { transform: rotate(0deg); }
+    39.9%        { transform: rotate(-78deg); }
+    41.3%        { transform: rotate(35deg); }
+    43%          { transform: rotate(0deg); }
+    60.9%        { transform: rotate(0deg); }
+    62.3%        { transform: rotate(-78deg); }
+    63.7%        { transform: rotate(35deg); }
+    65.4%,100%   { transform: rotate(0deg); }
+  }
+
+  /* ---- idle sway for the five seated middle passengers: small, slow, never identical phase ---- */
+  .sway-a{ transform-origin: bottom center; animation: sway 4.6s ease-in-out infinite; }
+  .sway-b{ transform-origin: bottom center; animation: sway 5.3s ease-in-out infinite reverse; }
+  @keyframes sway{ 0%,100%{ transform: rotate(-1.1deg); } 50%{ transform: rotate(1.1deg); } }
+
+  /* ---- the three icebergs: fixed in the water, break open at a fixed percentage of --T ----
+     (same moments as .breaker-arm above: 14.7% / 39.9% / 62.3%) */
+  @keyframes bergWhole1{ 0%,14.2%{opacity:1;} 14.7%,100%{opacity:0;} }
+  @keyframes bergLeft1 { 0%,14.2%{opacity:0; transform:translate(0,0) rotate(0deg);} 14.7%{opacity:1; transform:translate(0,0) rotate(0deg);} 16.3%{transform:translate(-22px,46px) rotate(-48deg);} 18.7%{opacity:0; transform:translate(-34px,90px) rotate(-62deg);} 100%{opacity:0;} }
+  @keyframes bergRight1{ 0%,14.2%{opacity:0; transform:translate(0,0) rotate(0deg);} 14.7%{opacity:1; transform:translate(0,0) rotate(0deg);} 16.3%{transform:translate(20px,44px) rotate(44deg);} 18.7%{opacity:0; transform:translate(32px,86px) rotate(58deg);} 100%{opacity:0;} }
+
+  @keyframes bergWhole2{ 0%,39.4%{opacity:1;} 39.9%,100%{opacity:0;} }
+  @keyframes bergLeft2 { 0%,39.4%{opacity:0; transform:translate(0,0) rotate(0deg);} 39.9%{opacity:1; transform:translate(0,0) rotate(0deg);} 41.5%{transform:translate(-22px,46px) rotate(-48deg);} 43.9%{opacity:0; transform:translate(-34px,90px) rotate(-62deg);} 100%{opacity:0;} }
+  @keyframes bergRight2{ 0%,39.4%{opacity:0; transform:translate(0,0) rotate(0deg);} 39.9%{opacity:1; transform:translate(0,0) rotate(0deg);} 41.5%{transform:translate(20px,44px) rotate(44deg);} 43.9%{opacity:0; transform:translate(32px,86px) rotate(58deg);} 100%{opacity:0;} }
+
+  @keyframes bergWhole3{ 0%,61.8%{opacity:1;} 62.3%,100%{opacity:0;} }
+  @keyframes bergLeft3 { 0%,61.8%{opacity:0; transform:translate(0,0) rotate(0deg);} 62.3%{opacity:1; transform:translate(0,0) rotate(0deg);} 63.9%{transform:translate(-22px,46px) rotate(-48deg);} 66.3%{opacity:0; transform:translate(-34px,90px) rotate(-62deg);} 100%{opacity:0;} }
+  @keyframes bergRight3{ 0%,61.8%{opacity:0; transform:translate(0,0) rotate(0deg);} 62.3%{opacity:1; transform:translate(0,0) rotate(0deg);} 63.9%{transform:translate(20px,44px) rotate(44deg);} 66.3%{opacity:0; transform:translate(32px,86px) rotate(58deg);} 100%{opacity:0;} }
+
+  @keyframes crackFlash{ 0%,14.4%{opacity:0;} 14.7%{opacity:1;} 15%{opacity:0;} 100%{opacity:0;} }
+  @keyframes crackFlash2{ 0%,39.6%{opacity:0;} 39.9%{opacity:1;} 40.2%{opacity:0;} 100%{opacity:0;} }
+  @keyframes crackFlash3{ 0%,62%{opacity:0;} 62.3%{opacity:1;} 62.6%{opacity:0;} 100%{opacity:0;} }
+
+  #berg1 .ice-whole{ animation: bergWhole1 var(--T) linear infinite; }
+  #berg1 .ice-left { animation: bergLeft1  var(--T) linear infinite; }
+  #berg1 .ice-right{ animation: bergRight1 var(--T) linear infinite; }
+  #berg1 .crack    { animation: crackFlash var(--T) linear infinite; }
+
+  #berg2 .ice-whole{ animation: bergWhole2 var(--T) linear infinite; }
+  #berg2 .ice-left { animation: bergLeft2  var(--T) linear infinite; }
+  #berg2 .ice-right{ animation: bergRight2 var(--T) linear infinite; }
+  #berg2 .crack    { animation: crackFlash2 var(--T) linear infinite; }
+
+  #berg3 .ice-whole{ animation: bergWhole3 var(--T) linear infinite; }
+  #berg3 .ice-left { animation: bergLeft3  var(--T) linear infinite; }
+  #berg3 .ice-right{ animation: bergRight3 var(--T) linear infinite; }
+  #berg3 .crack    { animation: crackFlash3 var(--T) linear infinite; }
+
+  /* ---- a little life: gulls drifting, splash chips flung from each break, waves scrolling ---- */
+  .waves-back{ animation: scrollWaves 11s linear infinite; }
+  .waves-mid{ animation: scrollWaves 7s linear infinite reverse; }
+  @keyframes scrollWaves{ 0%{ transform:translateX(0); } 100%{ transform:translateX(-400px); } }
+
+  .gull{ animation: gullDrift 13s linear infinite; }
+  .gull.g2{ animation-duration: 17s; animation-delay: -6s; }
+  @keyframes gullDrift{ 0%{ transform:translate(-120px,0); opacity:0; } 8%{opacity:1;} 92%{opacity:1;} 100%{ transform:translate(1760px,-40px); opacity:0; } }
+
+  @keyframes chipFly1{ 0%,14.4%{opacity:0;} 14.8%{opacity:1; transform:translate(0,0) scale(1);} 18.8%{opacity:0; transform:translate(40px,-60px) scale(.4);} 100%{opacity:0;} }
+  @keyframes chipFly2{ 0%,39.6%{opacity:0;} 40%{opacity:1; transform:translate(0,0) scale(1);} 44%{opacity:0; transform:translate(-36px,-55px) scale(.4);} 100%{opacity:0;} }
+  @keyframes chipFly3{ 0%,62%{opacity:0;} 62.4%{opacity:1; transform:translate(0,0) scale(1);} 66.4%{opacity:0; transform:translate(40px,-60px) scale(.4);} 100%{opacity:0;} }
+  #berg1 .chips{ animation: chipFly1 var(--T) linear infinite; }
+  #berg2 .chips{ animation: chipFly2 var(--T) linear infinite; }
+  #berg3 .chips{ animation: chipFly3 var(--T) linear infinite; }
+</style>
+</head>
+<body>
+<div class="stage">
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--sky-top)"/>
+    <stop offset="1" stop-color="var(--sky-horizon)"/>
+  </linearGradient>
+  <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--water-mid)"/>
+    <stop offset="1" stop-color="var(--water-deep)"/>
+  </linearGradient>
+  <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+    <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#15210f" stop-opacity=".16"/>
+  </radialGradient>
+  <clipPath id="round-face"><circle r="28" cx="0" cy="0"/></clipPath>
+</defs>
+
+<!-- ============ sky ============ -->
+<rect x="0" y="0" width="1600" height="620" fill="url(#skyGrad)"/>
+<g fill="#fff" opacity=".55">
+  <ellipse cx="260" cy="130" rx="90" ry="26"/><ellipse cx="330" cy="120" rx="60" ry="20"/>
+  <ellipse cx="1220" cy="90" rx="80" ry="22"/><ellipse cx="1290" cy="100" rx="55" ry="18"/>
+  <ellipse cx="780" cy="70" rx="70" ry="18"/>
+</g>
+<g class="gull" fill="none" stroke="#4a4a42" stroke-width="3" stroke-linecap="round">
+  <path d="M0,0 q14,-12 28,0 q14,-12 28,0" transform="translate(0,160)"/>
+  <path d="M0,0 q10,-9 20,0 q10,-9 20,0" transform="translate(500,210) scale(.8)"/>
+</g>
+<g class="gull g2" fill="none" stroke="#4a4a42" stroke-width="3" stroke-linecap="round">
+  <path d="M0,0 q12,-10 24,0 q12,-10 24,0" transform="translate(200,240) scale(.9)"/>
+</g>
+
+<!-- ============ water ============ -->
+<rect x="0" y="560" width="1600" height="340" fill="url(#waterGrad)"/>
+<g class="waves-back" opacity=".5" stroke="var(--water-light)" stroke-width="4" stroke-linecap="round" fill="none">
+  <path d="M-200,600 q50,-14 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0"/>
+  <path d="M-200,660 q50,-10 100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0 t100,0" opacity=".7"/>
+</g>
+<g class="waves-mid" opacity=".65" stroke="var(--water-light)" stroke-width="5" stroke-linecap="round" fill="none">
+  <path d="M-200,720 q60,-16 120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0 t120,0"/>
+</g>
+
+<!-- ============ icebergs (fixed in the water; each breaks at its own moment) ============ -->
+<g id="berg1" transform="translate(150,620)">
+  <g class="ice-whole">
+    <path class="card" fill="var(--ice-base)" d="M-90,30 Q-100,-40 -55,-78 Q-18,-108 10,-80 Q46,-108 78,-66 Q100,-30 86,30 Q40,46 -20,42 Q-62,46 -90,30 Z"/>
+    <path fill="var(--ice-shade)" d="M10,-80 Q46,-108 78,-66 Q100,-30 86,30 Q55,38 28,36 Q44,-20 10,-80 Z"/>
+    <path class="lit-edge" d="M-86,10 Q-96,-38 -55,-74 Q-20,-102 8,-78"/>
+  </g>
+  <g class="ice-left">
+    <path class="card" fill="var(--ice-base)" d="M-90,30 Q-100,-40 -55,-78 Q-18,-108 10,-80 L-14,30 Q-54,44 -90,30 Z"/>
+    <path class="lit-edge" d="M-86,10 Q-96,-38 -55,-74 Q-20,-102 8,-78"/>
+  </g>
+  <g class="ice-right">
+    <path class="card" fill="var(--ice-shade)" d="M10,-80 Q46,-108 78,-66 Q100,-30 86,30 Q40,46 -14,30 L10,-80 Z"/>
+  </g>
+  <g class="chips" fill="#eef3f6" stroke="var(--ice-edge)" stroke-width="2">
+    <polygon points="0,-30 10,-50 20,-28"/><polygon points="-20,-10 -10,-28 2,-8" transform="translate(-20,0)"/>
+  </g>
+</g>
+
+<g id="berg2" transform="translate(780,650)">
+  <g class="ice-whole">
+    <path class="card" fill="var(--ice-base)" d="M-100,26 Q-112,-36 -62,-72 Q-20,-100 14,-74 Q54,-104 92,-58 Q116,-20 98,26 Q46,42 -20,38 Q-70,42 -100,26 Z"/>
+    <path fill="var(--ice-shade)" d="M14,-74 Q54,-104 92,-58 Q116,-20 98,26 Q62,36 30,34 Q50,-18 14,-74 Z"/>
+    <path class="lit-edge" d="M-96,6 Q-108,-34 -62,-68 Q-24,-94 12,-72"/>
+  </g>
+  <g class="ice-left">
+    <path class="card" fill="var(--ice-base)" d="M-100,26 Q-112,-36 -62,-72 Q-20,-100 14,-74 L-18,26 Q-62,40 -100,26 Z"/>
+    <path class="lit-edge" d="M-96,6 Q-108,-34 -62,-68 Q-24,-94 12,-72"/>
+  </g>
+  <g class="ice-right">
+    <path class="card" fill="var(--ice-shade)" d="M14,-74 Q54,-104 92,-58 Q116,-20 98,26 Q50,40 -18,26 L14,-74 Z"/>
+  </g>
+  <g class="chips" fill="#eef3f6" stroke="var(--ice-edge)" stroke-width="2">
+    <polygon points="0,-26 12,-48 22,-24"/><polygon points="-26,-6 -14,-26 0,-4"/>
+  </g>
+</g>
+
+<g id="berg3" transform="translate(1340,600)">
+  <g class="ice-whole">
+    <path class="card" fill="var(--ice-base)" d="M-80,26 Q-90,-32 -48,-64 Q-14,-90 14,-66 Q46,-92 74,-54 Q92,-22 80,26 Q36,40 -16,36 Q-54,40 -80,26 Z"/>
+    <path fill="var(--ice-shade)" d="M14,-66 Q46,-92 74,-54 Q92,-22 80,26 Q50,34 24,32 Q40,-16 14,-66 Z"/>
+    <path class="lit-edge" d="M-76,8 Q-86,-30 -48,-60 Q-16,-84 12,-62"/>
+  </g>
+  <g class="ice-left">
+    <path class="card" fill="var(--ice-base)" d="M-80,26 Q-90,-32 -48,-64 Q-14,-90 14,-66 L-12,26 Q-48,38 -80,26 Z"/>
+    <path class="lit-edge" d="M-76,8 Q-86,-30 -48,-60 Q-16,-84 12,-62"/>
+  </g>
+  <g class="ice-right">
+    <path class="card" fill="var(--ice-shade)" d="M14,-66 Q46,-92 74,-54 Q92,-22 80,26 Q42,36 -12,26 L14,-66 Z"/>
+  </g>
+  <g class="chips" fill="#eef3f6" stroke="var(--ice-edge)" stroke-width="2">
+    <polygon points="0,-24 10,-44 18,-22"/><polygon points="-22,-6 -12,-24 0,-4"/>
+  </g>
+</g>
+
+<!-- ============ boat + crew (one travelling group) ============ -->
+<g class="boat-travel">
+<g class="boat-bob">
+
+  <!-- wake shadow on the water, under the hull -->
+  <ellipse class="soft-shadow" cx="-10" cy="586" rx="330" ry="26" fill="var(--water-shadow)" opacity=".45"/>
+
+  <!-- hull: one cut-paper card, planks printed inside, cut edge + lit rim along the top -->
+  <path class="card" fill="var(--wood)" d="M-300,520 C-300,478 -258,448 -200,448 L178,448 C248,448 300,478 300,520 C300,548 274,566 236,566 L-236,566 C-274,566 -300,548 -300,520 Z"/>
+  <path fill="var(--wood-shade)" d="M-300,520 C-300,548 -274,566 -236,566 L236,566 C274,566 300,548 300,520 C300,536 270,548 230,548 L-230,548 C-270,548 -300,536 -300,520 Z"/>
+  <g stroke="var(--wood-shade)" stroke-width="2" opacity=".6">
+    <path d="M-280,530 L270,530"/><path d="M-270,548 L260,548"/>
+  </g>
+  <path class="lit-edge" d="M-296,510 C-292,476 -256,452 -200,452 L178,452 C236,452 284,474 296,508"/>
+  <!-- bow tip accent -->
+  <path fill="var(--wood-light)" d="M240,452 C270,456 296,478 300,514 C292,494 268,470 236,458 Z"/>
+
+  <!-- ===== seven crew, bow (front, breaks ice) on the right, stern (back, rows) on the left ===== -->
+
+  <!-- 1. stern — rower (M) -->
+  <g transform="translate(-250,448)">
+    <path class="card" fill="#2f5b86" d="M-34,0 L34,0 C40,-46 28,-78 0,-78 C-28,-78 -40,-46 -34,0 Z"/>
+    <path class="lit-edge" d="M-30,-10 C-36,-44 -26,-72 0,-74"/>
+    <g class="sway-a">
+      <circle class="face-skin" cx="0" cy="-112" r="28" fill="#dba06c"/>
+      <!-- photo slot: stern — drop <image clip-path="url(#round-face)" x=-28 y=-112-28.../> here -->
+      <path fill="#3a3028" d="M-28,-120 Q0,-150 28,-120 Q28,-108 20,-104 Q10,-126 0,-126 Q-10,-126 -20,-104 Q-28,-108 -28,-120 Z"/>
+      <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M-11,-114 l6,0"/><path d="M5,-114 l6,0"/>
+        <path d="M-6,-98 Q0,-93 6,-98"/>
+      </g>
+    </g>
+    <g class="oar-arm">
+      <path class="card" fill="#dba06c" d="M0,-58 L0,-10 L16,-6 L16,-54 Z"/>
+      <g transform="translate(16,-30) rotate(18)">
+        <rect x="0" y="-5" width="190" height="10" rx="4" fill="var(--wood)" stroke="var(--ink)" stroke-width="2"/>
+        <path class="card" fill="var(--wood-light)" d="M184,-18 L228,-6 L228,6 L184,18 Z"/>
+      </g>
+    </g>
+    <g class="oar-blade-splash" fill="#d8f2ec" opacity="0">
+      <ellipse cx="150" cy="60" rx="30" ry="8"/><ellipse cx="170" cy="50" rx="14" ry="6"/>
+    </g>
+  </g>
+
+  <!-- 2 — F -->
+  <g transform="translate(-169,448)">
+    <path class="card" fill="#c25b43" d="M-32,0 L32,0 C38,-44 26,-74 0,-74 C-26,-74 -38,-44 -32,0 Z"/>
+    <path class="lit-edge" d="M-28,-8 C-34,-42 -24,-68 0,-70"/>
+    <g class="sway-b">
+      <circle class="face-skin" cx="0" cy="-104" r="26" fill="#e3b589"/>
+      <!-- photo slot: seat 2 -->
+      <path fill="#4a2c20" d="M-26,-96 Q-30,-134 0,-134 Q30,-134 26,-96 Q20,-100 20,-108 Q18,-92 10,-80 Q2,-120 -10,-80 Q-18,-92 -20,-108 Q-20,-100 -26,-96 Z"/>
+      <g stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M-10,-106 l5,0"/><path d="M5,-106 l5,0"/>
+        <path d="M-5,-92 Q0,-88 5,-92"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 3 — M -->
+  <g transform="translate(-89,448)">
+    <path class="card" fill="#3d7d74" d="M-33,0 L33,0 C39,-45 27,-76 0,-76 C-27,-76 -39,-45 -33,0 Z"/>
+    <path class="lit-edge" d="M-29,-9 C-35,-43 -25,-70 0,-72"/>
+    <g class="sway-a">
+      <circle class="face-skin" cx="0" cy="-108" r="27" fill="#c6875a"/>
+      <!-- photo slot: seat 3 -->
+      <path fill="#1f1a16" d="M-27,-114 Q0,-140 27,-114 Q28,-100 22,-96 Q22,-112 0,-118 Q-22,-112 -22,-96 Q-28,-100 -27,-114 Z"/>
+      <g stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round" fill="none">
+        <path d="M-11,-110 l6,0"/><path d="M5,-110 l6,0"/>
+        <path d="M-6,-96 Q0,-92 6,-96"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 4 — F -->
+  <g transform="translate(-8,448)">
+    <path class="card" fill="#7d4c73" d="M-32,0 L32,0 C38,-44 26,-74 0,-74 C-26,-74 -38,-44 -32,0 Z"/>
+    <path class="lit-edge" d="M-28,-8 C-34,-42 -24,-68 0,-70"/>
+    <g class="sway-b">
+      <circle class="face-skin" cx="0" cy="-104" r="26" fill="#d89a68"/>
+      <!-- photo slot: seat 4 -->
+      <circle cx="0" cy="-140" r="14" fill="#5a3a24"/>
+      <path fill="#5a3a24" d="M-26,-96 Q-30,-128 0,-130 Q30,-128 26,-96 Q20,-100 20,-108 Q16,-96 8,-86 Q4,-122 -8,-86 Q-16,-96 -20,-108 Q-20,-100 -26,-96 Z"/>
+      <g stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M-10,-106 l5,0"/><path d="M5,-106 l5,0"/>
+        <path d="M-5,-92 Q0,-88 5,-92"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 5 — M -->
+  <g transform="translate(72,448)">
+    <path class="card" fill="#6f7a39" d="M-33,0 L33,0 C39,-45 27,-76 0,-76 C-27,-76 -39,-45 -33,0 Z"/>
+    <path class="lit-edge" d="M-29,-9 C-35,-43 -25,-70 0,-72"/>
+    <g class="sway-a">
+      <circle class="face-skin" cx="0" cy="-108" r="27" fill="#e8b589"/>
+      <!-- photo slot: seat 5 -->
+      <path fill="#7a5a34" d="M-27,-100 Q-29,-134 0,-134 Q29,-134 27,-100 Q21,-106 21,-114 Q10,-122 0,-122 Q-10,-122 -21,-114 Q-21,-106 -27,-100 Z"/>
+      <g stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round" fill="none">
+        <path d="M-11,-110 l6,0"/><path d="M5,-110 l6,0"/>
+        <path d="M-6,-96 Q0,-92 6,-96"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 6 — F -->
+  <g transform="translate(153,448)">
+    <path class="card" fill="#3f6fa0" d="M-32,0 L32,0 C38,-44 26,-74 0,-74 C-26,-74 -38,-44 -32,0 Z"/>
+    <path class="lit-edge" d="M-28,-8 C-34,-42 -24,-68 0,-70"/>
+    <g class="sway-b">
+      <circle class="face-skin" cx="0" cy="-104" r="26" fill="#c47f4f"/>
+      <!-- photo slot: seat 6 -->
+      <path fill="#2a1a12" d="M-26,-98 Q-34,-150 0,-148 Q34,-150 26,-98 Q20,-102 20,-110 Q16,-94 6,-82 Q6,-120 -6,-82 Q-16,-94 -20,-110 Q-20,-102 -26,-98 Z"/>
+      <g stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path d="M-10,-106 l5,0"/><path d="M5,-106 l5,0"/>
+        <path d="M-5,-92 Q0,-88 5,-92"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- 7. bow — breaker (M), front of the boat in the direction of travel -->
+  <g transform="translate(233,448)">
+    <path class="card" fill="#a84a2e" d="M-34,0 L34,0 C40,-46 28,-78 0,-78 C-28,-78 -40,-46 -34,0 Z"/>
+    <path class="lit-edge" d="M-30,-10 C-36,-44 -26,-72 0,-74"/>
+    <g>
+      <circle class="face-skin" cx="0" cy="-112" r="28" fill="#c6875a"/>
+      <!-- photo slot: bow -->
+      <path fill="#caa43a" d="M-28,-110 Q-30,-128 0,-130 Q30,-128 28,-110 L22,-116 Q16,-106 0,-106 Q-16,-106 -22,-116 Z"/>
+      <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M-11,-114 l6,0"/><path d="M5,-114 l6,0"/>
+        <path d="M-6,-96 Q0,-90 6,-96"/>
+      </g>
+    </g>
+    <g class="breaker-arm">
+      <path class="card" fill="#c6875a" d="M0,-58 L0,-14 L16,-10 L16,-54 Z"/>
+      <g transform="translate(14,-50) rotate(-18)">
+        <rect x="-4" y="-70" width="10" height="72" rx="3" fill="var(--wood)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="-18" y="-92" width="38" height="26" rx="5" fill="var(--wood-shade)" stroke="var(--ink)" stroke-width="2.4"/>
+      </g>
+    </g>
+  </g>
+
+</g>
+</g>
+
+<!-- a soft foam line in front of the hull, sells the floating / cutting-through-water read -->
+<g class="boat-travel" opacity=".85">
+  <g class="boat-bob">
+    <ellipse cx="-260" cy="574" rx="46" ry="10" fill="var(--water-light)" opacity=".6"/>
+  </g>
+</g>
+
+<rect x="0" y="0" width="1600" height="900" fill="url(#vignette)"/>
+</svg>
+</div>
+</body>
+</html>
