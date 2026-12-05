@@ -115,28 +115,32 @@
   let pageSince = 0;
   let topModal = null;
   let finishClosed = false;
+  let leaving = false; // restarting: leave the fresh memo alone until the page goes
   let turnId = ""; // which loop choice is lit, and since when
   let turnSince = 0;
 
   function load() {
-    // Hint text starts off: the border alone shows until "Show hint" is pressed.
-    const blank = { done: {}, seen: {}, noText: true, closed: false, phoneNote: false };
+    // The guide starts closed, behind "Show prototype guide". Once started, hint
+    // text is off: the border alone shows until "Show hint" is pressed.
+    const blank = { done: {}, seen: {}, noText: true, closed: true, phoneNote: false };
     try { return Object.assign(blank, JSON.parse(sessionStorage.getItem(KEY) || "{}")); } catch (err) { return blank; }
   }
   function save() {
     try { sessionStorage.setItem(KEY, JSON.stringify(memo)); } catch (err) { /* private mode */ }
   }
 
-  // A refresh (or opening the prototype again) puts the bar back to
-  // "Show hint · Restart · Close". Log in and Log out also load a new page, but
+  // A refresh (or opening the prototype again) puts the guide back to its closed
+  // starting state. Log in and Log out also load a new page, but
   // that is the visitor moving around the prototype, so their choice stays.
   (function resetBarOnRefresh() {
     const entry = performance.getEntriesByType("navigation")[0];
+    // Every move inside the prototype starts from an address with a query. The
+    // bare link does not, so opening it again counts as a fresh visit.
     const movedWithin = !!entry && entry.type === "navigate"
-      && document.referrer.split("?")[0] === location.origin + location.pathname;
+      && document.referrer.startsWith(location.origin + location.pathname + "?");
     if (movedWithin) return;
     memo.noText = true;
-    memo.closed = false;
+    memo.closed = true;
     save();
   })();
 
@@ -293,7 +297,7 @@
       <button type="button" data-tg="close" aria-label="Close the guide">Close</button>
     </div>
     <div class="tg-bar tg-reopen" hidden>
-      <span class="tg-dot" aria-hidden="true"></span><button type="button" data-tg="open">Show guide</button>
+      <span class="tg-dot" aria-hidden="true"></span><button type="button" data-tg="open">Show prototype guide</button>
     </div>
     <div class="tg-card tg-finish" hidden>
       <p><b>You’ve seen the whole prototype.</b> Keep clicking around, or start again.</p>
@@ -397,6 +401,7 @@
   }
 
   function think() {
+    if (leaving) return;
     // A finished onboarding is the signed-in app, so a refresh should stay there.
     if (!state.authStart && state.ob.page === "done" && location.search.includes("onboarding")) {
       history.replaceState(null, "", location.pathname + "?app=1");
@@ -459,7 +464,10 @@
     if (what === "finish-close") finishClosed = true;
     if (what === "phone-close") memo.phoneNote = true;
     if (what === "restart") {
-      try { sessionStorage.removeItem(KEY); localStorage.removeItem("tt-v5-personas"); } catch (err) { /* private mode */ }
+      leaving = true;
+      memo = { done: {}, seen: {}, noText: true, closed: false, phoneNote: memo.phoneNote };
+      save();
+      try { localStorage.removeItem("tt-v5-personas"); } catch (err) { /* private mode */ }
       location.href = location.pathname + "?onboarding";
       return;
     }

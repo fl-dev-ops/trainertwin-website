@@ -7,13 +7,14 @@ with made-up names, emails and company details.
 - Recommendations live in `guide.js` (`PAGES` = per page, `ROUTE` = the order of
   sections). Styling is in `guide.css`. Neither is part of the product design system.
 - Everything stays clickable. No hints on phone-width screens.
-- Guide bar: by default only the border shows. **Show hint / Hide hint** toggles
-  the label text (the border stays), **Restart** starts over, **Close** removes both and leaves a small
-  **Show guide** button.
-- The bar sits at the bottom centre, clear of page headers and filters. It moves
-  to the top only when it would cover a live call's controls.
-- A refresh puts the bar back to **Show hint · Restart · Close**. Explored
-  progress is kept per browser tab; **Restart** clears it.
+- The guide starts closed: only **Show prototype guide** shows. Clicking it
+  starts the highlights and opens the bar. **Show hint / Hide hint** toggles the
+  label text (the border stays), **Restart** starts over with the guide running,
+  **Close** goes back to **Show prototype guide**.
+- It sits at the bottom centre, clear of page headers and filters. It moves to
+  the top only when it would cover a live call's controls.
+- A refresh closes the guide again. Explored progress is kept per browser tab;
+  **Restart** clears it.
 - Self-contained: everything it needs is in this folder. Publish `v5/` on its
   own, not the shared `../media/`, which holds footage of a real person.
 - `media/` has stand-in clips made from the illustrated trainer.
