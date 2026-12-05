@@ -11814,70 +11814,26 @@ textarea.ts-overview-edit { flex: none; width: 100%; height: 60px; max-height: 6
 .portal-switch-opt.is-selected { background: var(--tt-fill-soft); }
 .portal-switch-opt svg { width: 16px; height: 16px; flex: none; color: var(--tt-text-primary); }
 
-/* Learner View: no trainer rail; menu card + pane; cards show assigned vs used. */
+/* Learner View: no trainer rail; tab switcher above the pane; cards show assigned vs used. */
 .shell--learner > .main { flex: 1; min-width: 0; width: 100%; }
 .learner-layout {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--tt-space-6);
   padding: var(--tt-space-8) var(--tt-space-8) var(--tt-space-16);
   box-sizing: border-box;
   width: 100%;
-  /* menu (200) + gap + pane cap (960) + side padding: centers with room, fills edge-to-edge below it. */
-  max-width: calc(200px + var(--tt-space-6) + 960px + (var(--tt-space-8) * 2));
+  /* pane cap (960) + side padding: centers with room, fills edge-to-edge below it. */
+  max-width: calc(960px + (var(--tt-space-8) * 2));
   margin-inline: auto;
 }
-.learner-menu {
-  flex: none;
-  width: 200px;
-  position: sticky;
-  top: var(--tt-space-5);
-  padding: var(--tt-space-2);
-  gap: 2px;
-  box-shadow: var(--tt-elevation-1);
-}
-.learner-menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--tt-space-2);
-  width: 100%;
-  min-height: 36px;
-  padding: 0 var(--tt-space-3);
-  border: 0;
-  border-radius: var(--tt-radius-sm);
-  background: transparent;
-  color: var(--tt-text-secondary);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--tt-weight-body);
-  text-align: left;
-  cursor: pointer;
-}
-.learner-menu-item svg {
-  width: var(--tt-icon-md);
-  height: var(--tt-icon-md);
-  flex: none;
-}
-.learner-menu-item:hover { background: var(--tt-fill-soft); color: var(--tt-text-primary); }
-.learner-menu-item[aria-current="page"] {
-  background: var(--tt-surface);
-  color: var(--tt-primary);
-  font-weight: var(--tt-weight-label);
-  box-shadow: var(--tt-elevation-1), inset 0 0 0 1px var(--tt-border);
-}
-.learner-menu-item[aria-current="page"] span { color: var(--tt-primary); }
+.learner-seg { margin-bottom: var(--tt-space-5); }
 .learner-pane {
-  /* 896px grid (trainer) + 64px right pad; left pad removed so menu→title is 24px. */
-  flex: 1 1 960px;
+  width: 100%;
   max-width: 960px;
-  min-width: 0;
 }
 .learner-pane > .page {
   margin: 0;
   max-width: none;
   width: 100%;
-  /* Drop left library pad: layout gap (24px) is the space to the Twin title. */
+  /* Drop left library pad: the tabs and title already sit at the layout's own left edge. */
   padding-left: 0;
 }
 .learner-pane .page--twin-profile > .twin-bots-head:first-child { margin-top: 0; }
@@ -11897,9 +11853,7 @@ textarea.ts-overview-edit { flex: none; width: 100%; height: 60px; max-height: 6
 .twin-all .rp-time { margin-top: var(--tt-space-2); }
 .rp-actions .rp-time { align-self: center; }
 @media (max-width: 767px) {
-  .learner-layout { flex-direction: column; padding: var(--tt-space-5); }
-  .learner-menu { width: 100%; position: static; flex-direction: row; }
-  .learner-menu-item { flex: 1; justify-content: center; }
+  .learner-layout { padding: var(--tt-space-5); }
 }
 
 /* Learner twin-all: Assigned·Used right-aligned + Connect */

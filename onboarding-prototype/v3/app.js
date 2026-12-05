@@ -1553,20 +1553,18 @@ function main() {
   return pageHome();
 }
 
-function learnerMenuCard() {
+function learnerMenuSeg() {
   const tab = state.learnerMenu === "roleplays" ? "roleplays" : "agents";
   const items = [
-    ["agents", "Agents", "setup"],
-    ["roleplays", "Roleplays", "role"]
+    ["agents", "Agents"],
+    ["roleplays", "Roleplays"]
   ];
   return `
-    <aside class="card learner-menu" aria-label="Learner menu">
-      ${items.map(([id, label, glyph]) => `
-        <button class="learner-menu-item" type="button" data-action="learner-menu" data-id="${id}"${tab === id ? ' aria-current="page"' : ""}>
-          ${icon(glyph)}<span>${label}</span>
-        </button>
+    <div class="seg learner-seg" role="group" aria-label="Learner menu">
+      ${items.map(([id, label]) => `
+        <button type="button" data-action="learner-menu" data-id="${id}" aria-pressed="${tab === id}">${label}</button>
       `).join("")}
-    </aside>
+    </div>
   `;
 }
 
@@ -1583,7 +1581,7 @@ function pageLearnerPortal() {
   }
   return `
     <div class="learner-layout">
-      ${learnerMenuCard()}
+      ${learnerMenuSeg()}
       <div class="learner-pane">${pane}</div>
     </div>
   `;
@@ -14392,6 +14390,11 @@ const actions = {
     startKnowledgeRead();
   },
   "signup-google"() {
+    // Logging in with Google goes straight to the app; only sign up verifies the email.
+    if (state.authStart && state.authMode === "login") {
+      location.href = location.pathname + "?app=1";
+      return;
+    }
     state.authVia = "google";
     state.authError = "";
     state.auth = "verify";
@@ -16121,7 +16124,8 @@ const actions = {
   "bill-menu"(el) { state.billMenu = state.billMenu === el.dataset.id ? false : el.dataset.id; render(); },
   "bill-dl"(el) { state.billMenu = false; render(); toast(el.dataset.id === "receipt" ? "Receipt downloaded." : "Invoice downloaded."); },
   "user-docs"() { state.userMenu = false; toast("Docs open in a new tab."); },
-  "user-logout"() { state.userMenu = false; toast("You’re logged out."); },
+  // Log out goes back to the log in card the flow starts on.
+  "user-logout"() { location.href = location.pathname + "?onboarding"; },
   "voices-tab"(el) { state.voicesTab = el.dataset.id; state.voicePlaying = ""; render(); },
   "voice-play"(el) { state.voicePlaying = state.voicePlaying === el.dataset.id ? "" : el.dataset.id; render(); },
   "voice-more"() { toast("Rename, download or delete this voice."); },
@@ -18101,10 +18105,10 @@ window.addEventListener("storage", (e) => {
   const keep = { theme: state.theme, railCollapsed: state.railCollapsed };
   Object.keys(state).forEach((key) => delete state[key]);
   Object.assign(state, structuredClone(INITIAL_STATE), keep);
-  // The flow opens on sign up / log in; sign up leads on to Build my twin.
+  // The flow opens on log in. "Sign up" below the button leads on to Build my twin.
   state.auth = "signup";
   state.authStart = true;
-  state.authMode = "signup";
+  state.authMode = "login";
   state.authPendingAction = "ob-start";
   // Demo values so the card can be submitted straight away.
   state.authEmail = "sample@mycompany.com";
