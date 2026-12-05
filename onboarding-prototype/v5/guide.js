@@ -22,11 +22,8 @@
   const nav = (id) => `.rail [data-action="nav"][data-id="${id}"]`;
 
   const PAGES = {
-    login: [
-      [".auth-submit", "Start here", { side: true }],
-      [".auth-switch-btn", "Next: sign up to see onboarding", { below: true }]
-    ],
-    signup: [[".auth-submit", "Details are filled in", { keep: true, side: true }]],
+    login: [], // chosen in pick(): it depends on how the visitor got here
+    signup: [[".auth-submit", "Start here: the details are filled in", { keep: true, side: true }]],
     verify: [["#auth-verified", "Continue", { keep: true, side: true }]],
 
     "ob-link": [['[data-action="ob-next"]', "Next: let it find your profiles", { keep: true }]],
@@ -225,6 +222,13 @@
       return el ? { el, id, label, opt: opt || {} } : null;
     };
 
+    // Logged out before seeing onboarding: point to Sign up. Otherwise, log in.
+    if (key === "login") {
+      const wantsOnboarding = new URLSearchParams(location.search).has("login") && !memo.seen["ob-ready"];
+      return (wantsOnboarding && make(".auth-switch-btn", "Sign up to see onboarding", "login:signup", { below: true }))
+        || make(".auth-submit", "Log in", "login:go", { side: true });
+    }
+
     // 1. Something new on this page.
     const choices = [];
     for (let i = 0; i < steps.length; i++) {
@@ -248,7 +252,6 @@
 
     // Onboarding, calls and sign in have one way forward; wait for it.
     if (/^(login|signup|verify|talk|ob-)/.test(key)) {
-      if (key === "login") return make(".auth-submit", "Log in again", "login:again", { side: true });
       return null;
     }
 

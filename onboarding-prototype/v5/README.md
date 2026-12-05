@@ -3,7 +3,7 @@
 A copy of `v3` with a "what to explore next" layer for first-time visitors, and
 with made-up names, emails and company details.
 
-- Open `v5/` (it starts at log in). `?app=1` opens the signed-in app.
+- Open `v5/` (it starts at sign up; Log out returns to log in). `?app=1` opens the signed-in app.
 - Recommendations live in `guide.js` (`PAGES` = per page, `ROUTE` = the order of
   sections). Styling is in `guide.css`. Neither is part of the product design system.
 - Everything stays clickable. No hints on phone-width screens.

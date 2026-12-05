@@ -16124,8 +16124,8 @@ const actions = {
   "bill-menu"(el) { state.billMenu = state.billMenu === el.dataset.id ? false : el.dataset.id; render(); },
   "bill-dl"(el) { state.billMenu = false; render(); toast(el.dataset.id === "receipt" ? "Receipt downloaded." : "Invoice downloaded."); },
   "user-docs"() { state.userMenu = false; toast("Docs open in a new tab."); },
-  // Log out goes back to the log in card the flow starts on.
-  "user-logout"() { location.href = location.pathname + "?onboarding"; },
+  // Log out goes back to the log in card.
+  "user-logout"() { location.href = location.pathname + "?onboarding&login"; },
   "voices-tab"(el) { state.voicesTab = el.dataset.id; state.voicePlaying = ""; render(); },
   "voice-play"(el) { state.voicePlaying = state.voicePlaying === el.dataset.id ? "" : el.dataset.id; render(); },
   "voice-more"() { toast("Rename, download or delete this voice."); },
@@ -18099,7 +18099,7 @@ window.addEventListener("storage", (e) => {
 })();
 // ?onboarding starts from a signed-out account, at Build my twin.
 (function startOnboardingFromUrl() {
-  // v5 is the portfolio copy: a bare address starts at log in.
+  // v5 is the portfolio copy: a bare address starts at sign up.
   if (!location.search) { location.replace(location.pathname + "?onboarding"); return; }
   let on = false;
   try { on = new URLSearchParams(location.search).has("onboarding"); } catch (err) { /* ignore */ }
@@ -18107,10 +18107,11 @@ window.addEventListener("storage", (e) => {
   const keep = { theme: state.theme, railCollapsed: state.railCollapsed };
   Object.keys(state).forEach((key) => delete state[key]);
   Object.assign(state, structuredClone(INITIAL_STATE), keep);
-  // The flow opens on log in. "Sign up" below the button leads on to Build my twin.
+  // The flow opens on sign up, which leads on to Build my twin. Log out comes
+  // back to the log in card instead (?onboarding&login).
   state.auth = "signup";
   state.authStart = true;
-  state.authMode = "login";
+  state.authMode = new URLSearchParams(location.search).has("login") ? "login" : "signup";
   state.authPendingAction = "ob-start";
   // Demo values so the card can be submitted straight away.
   state.authEmail = "sample@mycompany.com";
