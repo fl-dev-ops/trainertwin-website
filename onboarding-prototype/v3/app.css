@@ -5778,57 +5778,43 @@ body:has(.rail.is-collapsed) .drawer--conversations {
   bottom: -10px;
   height: 16px;
   border-radius: 0 0 var(--tt-radius-md) var(--tt-radius-md);
-  background: color-mix(in srgb, var(--tt-surface) 28%, transparent);
+  background: color-mix(in srgb, var(--tt-surface) 72%, transparent);
+  box-shadow: 0 6px 12px -4px rgb(27 35 64 / 0.10);
   z-index: -1;
 }
 
+/* Card artwork: a soft glow from the top-right corner on a near-white panel,
+   inset inside the card. Each .rp-art--N only picks the tint. */
 .rp-art {
+  --rp-base: #f7f7fa;
+  --rp-tint: #7c6cf2;
   position: relative;
   display: block;
   height: 148px;
+  margin: var(--tt-space-2) var(--tt-space-2) 0;
   overflow: hidden;
-  border-radius: var(--tt-radius-lg) var(--tt-radius-lg) 0 0;
+  border-radius: var(--tt-radius-md);
+  background:
+    radial-gradient(95% 105% at 88% 0%,
+      color-mix(in srgb, var(--rp-tint) 32%, transparent),
+      color-mix(in srgb, var(--rp-tint) 7%, transparent) 55%,
+      transparent 80%),
+    var(--rp-base);
 }
 
-.rp-art--0 {
-  background: linear-gradient(135deg, #a8c6ec 0%, #d2c3e8 50%, #f1c6d7 100%);
-}
+:root[data-theme="dark"] .rp-art { --rp-base: var(--tt-surface-sunken); }
+:root[data-theme="dark"] .rp-art .rp-who { color: var(--tt-text-secondary); }
 
-.rp-art--1 {
-  background: linear-gradient(135deg, #a8e0c9 0%, #bfe0e8 50%, #c7cdf2 100%);
-}
-
-.rp-art--2 {
-  background: linear-gradient(135deg, #f3cfa0 0%, #f0bcc7 50%, #ddb8ea 100%);
-}
-
-.rp-art--3 {
-  background: linear-gradient(135deg, #cbe3a8 0%, #bfe6cf 50%, #a8e0e0 100%);
-}
-
-.rp-art--4 {
-  background: linear-gradient(135deg, #f6d9a0 0%, #f2c2b0 50%, #ecb6cc 100%);
-}
-
-.rp-art--5 {
-  background: linear-gradient(135deg, #b8cdf0 0%, #c8c4ec 50%, #e0c0e8 100%);
-}
-
-.rp-art--6 {
-  background: linear-gradient(135deg, #f0e3a0 0%, #ecd0b0 50%, #e8bcc4 100%);
-}
-
-.rp-art--7 {
-  background: linear-gradient(135deg, #a0e4e0 0%, #b8d4ec 50%, #ccc8f0 100%);
-}
-
-.rp-art--8 {
-  background: linear-gradient(135deg, #f0c8a8 0%, #eec0d0 50%, #d8bce8 100%);
-}
-
-.rp-art--9 {
-  background: linear-gradient(135deg, #bcead0 0%, #c4e0e4 50%, #d4d0f0 100%);
-}
+.rp-art--0 { --rp-tint: #7c6cf2; }
+.rp-art--1 { --rp-tint: #3f7be8; }
+.rp-art--2 { --rp-tint: #3f9d62; }
+.rp-art--3 { --rp-tint: #e0763a; }
+.rp-art--4 { --rp-tint: #d9487a; }
+.rp-art--5 { --rp-tint: #2f9ea6; }
+.rp-art--6 { --rp-tint: #8b5cf6; }
+.rp-art--7 { --rp-tint: #3f7be8; }
+.rp-art--8 { --rp-tint: #3f9d62; }
+.rp-art--9 { --rp-tint: #e0763a; }
 
 .rp-status {
   position: absolute;
@@ -10977,7 +10963,7 @@ select.input {
 .rp-art .rp-quote-bubble {
   transform-style: preserve-3d;
   transform: perspective(700px) rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)) scale(var(--sc, 1));
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+  box-shadow: 0 7px 18px rgb(27 35 64 / 0.11), 0 1px 3px rgb(27 35 64 / 0.05);
   transition: transform .6s cubic-bezier(.2, .8, .2, 1), box-shadow .6s cubic-bezier(.2, .8, .2, 1);
   will-change: transform;
 }

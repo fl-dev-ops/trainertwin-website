@@ -799,7 +799,7 @@ function render() {
     if (n) n.scrollTop = scrolls[i];
   });
   if (state.step >= 1 && state.step <= 5) state.setupStep = state.step;
-  const titles = { home: "Home", analytics: "Analytics", roleplay: "Scenarios", videos: "Gen videos", setup: "Twin Agents", knowledge: "Twin’s brain", calibrations: "Twin sessions", learners: "Twin users", roleusers: "Roleplay users", sessions: "Roleplay sessions", rpsettings: "Persona", cohorts: "Cohorts", acclearners: "Learners", team: "Team", settings: "Settings", profile: "Profile", voices: "Voices", devapi: "Developer API", ask: "Ask your twin" };
+  const titles = { home: "Home", analytics: "Analytics", roleplay: "Scenarios", videos: "Gen videos", setup: "Twin Agents", knowledge: "Twin’s brain", calibrations: "Twin sessions", learners: "Twin users", roleusers: "Roleplay users", sessions: "Roleplay sessions", rpsettings: "Persona", cohorts: "Cohorts", acclearners: "Learners", team: "Team", settings: "Settings", profile: "Profile", voices: "Voices", devapi: "Developer API", ask: "Ask your twin", embed: "Web embed" };
   document.title = "TrainerTwin — " + (titles[activeNav()] || "Home");
   mountAuth();
   mountAddKnowledge();
@@ -979,6 +979,7 @@ function knowledgeReadyToast() {
 
 function icon(name) {
   const paths = {
+    embed: '<path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 8l16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 15.5m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     usage: '<path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     cohorts: '<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 10h2a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13v-1a2 2 0 0 1 2 -2h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
     team: '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13a20 20 0 0 0 18 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1010,7 +1011,7 @@ function icon(name) {
     receipt: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 8h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5m2 0v1.5m0 -9v1.5"/>',
     back: '<path d="M5 12l14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12l6 -6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  const viewBox = name === "receipt" || name === "phone" || name === "crown" || name === "mail" || name === "building" || name === "mappin" || name === "credits" || name === "billing" || name === "lifebuoy" || name === "usage" || name === "cohorts" || name === "team" || name === "home" || name === "brain" || name === "calibrate" || name === "messages" || name === "sessions" || name === "rpsettings" || name === "setup" || name === "learners" || name === "analytics" || name === "role" || name === "settings" || name === "back" || name === "video" ? "0 0 24 24" : "0 0 16 16";
+  const viewBox = name === "embed" || name === "receipt" || name === "phone" || name === "crown" || name === "mail" || name === "building" || name === "mappin" || name === "credits" || name === "billing" || name === "lifebuoy" || name === "usage" || name === "cohorts" || name === "team" || name === "home" || name === "brain" || name === "calibrate" || name === "messages" || name === "sessions" || name === "rpsettings" || name === "setup" || name === "learners" || name === "analytics" || name === "role" || name === "settings" || name === "back" || name === "video" ? "0 0 24 24" : "0 0 16 16";
   return `<svg viewBox="${viewBox}" aria-hidden="true">${paths[name]}</svg>`;
 }
 
@@ -1147,6 +1148,7 @@ function rail() {
           ${navItem("setup", "Twin agents", "setup")}
           ${navItem("calibrations", "Twin sessions", "messages")}
           ${navItem("twinusers", "Twin users", "learners")}
+          ${navItem("embed", "Web embed", "embed")}
           ${navItem("knowledge", "Twin’s brain", "brain")}` : ""}
           ${state.features.roleplay ? `
           <p class="rail-label rail-group">Roleplay</p>
@@ -1532,6 +1534,7 @@ function main() {
   if (nav === "knowledge") return pageStudioFlow();
   if (nav === "calibrations") return pageTwinSessions();
   if (nav === "twinusers") return pageTwinUsers();
+  if (nav === "embed" && typeof pageEmbed === "function") return pageEmbed();
   if (nav === "learners") { state.accTab = "twin"; return pageAccLearners(); }
   if (nav === "roleusers") { state.accTab = "roleplay"; return pageAccLearners(); }
   if (nav === "sessions") return pageSessions();

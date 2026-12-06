@@ -18,3 +18,4 @@ with made-up names, emails and company details.
 - Self-contained: everything it needs is in this folder. Publish `v5/` on its
   own, not the shared `../media/`, which holds footage of a real person.
 - `media/` has stand-in clips made from the illustrated trainer.
+- **Web embed** (Twin menu) is the same page as in `v3`: widgets, a four-step create and configure flow, a live preview and a corner-widget test run. Names and clips are the stand-ins.

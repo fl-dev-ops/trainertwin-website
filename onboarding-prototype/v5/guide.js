@@ -82,6 +82,17 @@
     persona: [['main [data-action="rps-persona-back"]', "Back to all personas"]],
 
     twinusers: [['main [data-action="learner-open"]', "Open a learner"]],
+
+    // Web embed: the list, one widget, and the create / configure steps.
+    embed: [['main [data-action="emb-open"]', "Open a widget"]],
+    embeddetail: [
+      ['main [data-action="emb-test"]', "Try the widget on this page"],
+      ['main [data-action="emb-configure"]', "See how it’s set up"]
+    ],
+    embedsetup: [
+      ['main [data-action="emb-next"]:not([disabled])', "Next step", { keep: true }],
+      ['main [data-action="emb-save"], main [data-action="emb-publish"], main [data-action="emb-done"]', "Finish", { keep: true }]
+    ],
     learnerdetail: [['main [data-action="learner-tab"][aria-selected="false"], main [data-action="learner-tab"][aria-pressed="false"]', "See more about this learner"]],
     usage: [
       ['main [data-action="usage-tab"][data-id="details"]', "See where the minutes went"],
@@ -105,6 +116,7 @@
     ["sessions", nav("sessions"), "Next: Roleplay sessions"],
     ["personas", nav("rpsettings"), "Next: client personas"],
     ["twinusers", nav("twinusers"), "Next: the people using your twin"],
+    ["embed", nav("embed"), "Next: put your twin on a website"],
     ["usage", nav("usage"), "Next: Usage"],
     ["billing", nav("billing"), "Next: Billing"]
   ];
@@ -169,6 +181,10 @@
     if (s.roleCreate && activeNav() === "roleplay") return "rolecreate";
     const id = activeNav();
     if (s.learnerId && (id === "usage" || id === "twinusers")) return "learnerdetail";
+    if (id === "embed") {
+      const view = state.embed && state.embed.view;
+      return view === "detail" ? "embeddetail" : view === "setup" ? "embedsetup" : "embed";
+    }
     if (id === "setup") return has('main [data-action="bot-detail-back"]') ? "botdetail" : "agents";
     if (id === "roleplay") return has('main [data-action="role-detail-back"]') ? "roledetail" : "scenarios";
     if (id === "rpsettings") return has('main [data-action="rps-persona-back"]') ? "persona" : "personas";
